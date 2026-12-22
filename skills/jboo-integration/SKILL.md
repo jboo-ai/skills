@@ -1,6 +1,6 @@
 ---
 name: jboo-integration
-description: Connects a web app or web game to Jboo (https://app.jboo.ca) and looks after its listing there. Use this skill first for any task that names Jboo together with the user's own app, site or code, whether it adds something, fixes something or announces a release - listing it in Discover, "Sign in with Jboo", launch tokens, window.Jboo, jboo-app.txt, friend invites, presence, cloud saves, achievements, leaderboards, profile widgets, notifications, webhooks, WebMCP tools, release notes or the Platform API - and when they ask which Jboo features would suit their project, even if they only say "connect to Jboo". Not for people who just use apps on Jboo, and not for sign-in, saves or leaderboards that do not involve Jboo.
+description: Connects a web app or web game to Jboo (https://app.jboo.ca) and looks after its listing there. Use this skill first for any task that names Jboo together with the user's own app, site or code, whether it adds, fixes, checks or explains something or announces a release - listing it in Discover, "Sign in with Jboo", launch tokens, window.Jboo, jboo-app.txt, friend invites, presence, cloud saves, achievements, leaderboards, profile widgets, notifications, webhooks, WebMCP tools, release notes or the Platform API - and when they ask which Jboo features would suit their project, even if they only say "connect to Jboo". The same in Chinese, alone or mixed with English, such as 接入 Jboo, 上架到 Jboo, 用 Jboo 登录, 好友邀请, 云存档, 排行榜, 小组件 or 审核被退回. Not for questions about using Jboo itself, such as adding a friend (怎么加好友), the library or the desktop app, and not for sign-in, saves or leaderboards that do not involve Jboo.
 license: Apache-2.0
 compatibility: For coding agents that can read files and run shell commands. The two bundled scripts need Node.js 18.17 or later. Checking a live address needs network access.
 ---
@@ -10,6 +10,8 @@ compatibility: For coding agents that can read files and run shell commands. The
 Jboo (https://app.jboo.ca) is a home for web apps and web games. Each app gets a page in Discover; people add it to their library, open it from there and bring their friends in. The app stays on its developer's own hosting. Jboo shows it in a frame on the web and in a view of its own in the desktop app. An app that connects can also use Jboo's sign-in, friends, saves, achievements, widgets and notifications. Every app on Jboo is free to add.
 
 You are helping the app's developer. They manage it in the developer console, https://app.jboo.ca/developers, which gives each app a public **App id**.
+
+Answer in the language they write in, and keep code, commands, field names and module ids as they are. In Chinese, read `zh.md` before you answer: it holds what the console calls its buttons in Chinese, the words to use and where the Chinese docs are.
 
 If you are reading this at an address and not from an installed skill, the files it names are beside it at the same address. Download or run the scripts only when the developer agrees.
 
@@ -36,7 +38,7 @@ In the integration:
 
 | The developer wants | Do this |
 | --- | --- |
-| Only the texts for the app page | Write them from what the developer gives or points you to, and ask for what is missing. Do not read the rest of the project or run a tool for this. Reply with `{"tagline": "…", "description": "…"}`: one line of at most 160 characters, then one or two short paragraphs, in plain text with no links, no markup and nothing invented. They paste it under **App description → Draft with AI**. |
+| Only the texts for the app page | Write them from what the developer gives or points you to, and ask for what is missing. Do not read the rest of the project or run a script for this. Reply with `{"tagline": "…", "description": "…"}`: one line of at most 160 characters, then one or two short paragraphs, in plain text with no links, no markup and nothing invented. The page keeps its texts by language, English and 简体中文: give one object for each the developer wants, written for its readers and not word for word. Jboo translates for a language left out. They choose the language above the title, then paste the object under **App description → Draft with AI**. |
 | To "connect to Jboo", or to know what would fit | Follow `analyze.md`. It changes nothing and ends with their choice. Then build what they chose. |
 | One named feature | Read its file under Modules, after the ones it needs. Add no others. |
 | Their app in Discover | `modules/listing.md`. A listing alone needs no SDK. |
@@ -117,7 +119,7 @@ Use an app that exists. Create a draft only when the developer asks for one.
 
 Work through the chosen modules in the order listed above:
 
-1. Read `modules/<id>.md`. An **In the console** row is a step in the developer's account: do it if they gave you the console, otherwise tell them exactly what to press.
+1. Read `modules/<id>.md`. An **In the console** row is a step in the developer's account: do it if they gave you the console, otherwise tell them exactly what to press. Achievements, leaderboards, widgets and notification topics go by keys kept there: ask which exist, and use those as they are written before you name new ones.
 2. Read the project: its framework, how pages are served, its server routes and user model, how it loads configuration. Follow its conventions, so the integration looks like the rest of the code.
 3. Put the Jboo calls behind one small adapter, the project's own where it has one, and out of the business logic, the global router and unrelated pages. Keep the existing login, CSP, storage and deployment. Load the SDK with `data-navigation="manual" referrerpolicy="no-referrer"`, and report only public routes, with `Jboo.reportPath('/play')`.
 4. Test it as described below, and add focused tests to the existing suite.
@@ -127,7 +129,7 @@ Finish in the chat with what people can do now, the files changed, the data that
 
 ## Test it
 
-Reading the code is not a test. When you cannot run the app or reach the site, say which checks are left, and never report one you did not make. Send requests to the running app to show that it refuses a token made for another app, works outside Jboo and when the SDK does not load, and stops people doing on the server what they may not do. Where the feature has them, also try a prompt the person cancels, a token that has run out and a person who disconnects.
+Reading the code is not a test. When you cannot run the app or reach the site, say which checks are left, and never report one you did not make. Send requests to the running app to show that it refuses a token made for another app, works outside Jboo and when the SDK does not load, and stops people doing on the server what they may not do. Where the feature has them, also try a prompt the person cancels, a token that has run out and a person who disconnects. Stop every server you started before you finish.
 
 The two scripts are in this skill's folder: from the project, call them by their full path, in quotes. They install nothing, and `--help` lists their options. Without Node.js 18.17, send the same requests yourself and say that the scripts did not run.
 
@@ -139,7 +141,7 @@ node scripts/check-listing.mjs https://their-app.example/play YOUR-APP-ID https:
 
 Give it the address people open, path included. A local server works. Leave the app id out when there is none yet, or when the domain was verified another way. It exits with 0 when the page and the ownership file pass, 1 when one fails and 2 for wrong arguments. Framing, the page's description and its picture only warn, and a check it could not make is marked as skipped, so a 0 does not cover them: read those lines too, or `--json`, which gives each check its status. It cannot tell whether a review will pass.
 
-**Who a token is for.** This stands in for Jboo and runs until it is stopped, so start it in the background and stop it when the tests are done:
+**Who a token is for.** This stands in for Jboo. It runs until it is stopped, so start it in the background:
 
 ```sh
 node scripts/dev-jboo.mjs --app YOUR-APP-ID
@@ -158,8 +160,8 @@ It tests the app's own check. No real Jboo accepts what it signs.
 **In Jboo.** The developer does this part in the console:
 
 - **Publishing → Open it** opens the app as `developer`. A server treats that like `owned`.
-- **Testing → Open it as** shows what other people get, on a draft too. Until the app is listed, choose **Someone who has it in their library** (`owned`): the `free` view opens nothing before that.
-- An invite needs a second account. Add it under **Testing** as a tester and set it to **In their library**, so it can open the app before release, once the app's address is verified. Changing that setting sends the app's webhook a `purchase.created` or `purchase.refunded` event with `"test": true`.
+- **Testing → Open it as** shows what other people get, on a draft too: **Someone who has not added it** (`free`) or **Someone who has it in their library** (`owned`). `403 preview_requires_access` means the app has no part that person could open.
+- An invite needs a second account, added under **Testing** as a tester. It can take part from the app's own site at once. To open a draft in Jboo it must be set to **In their library**, and the app's address verified and its site approved. Changing that setting sends the app's webhook a `purchase.created` or `purchase.refunded` event with `"test": true`.
 - **Connect with AI → Sign-in** makes a ten-minute test token for calls as a person from outside Jboo. What it writes is real: the developer keeps it out of the chat and revokes it afterwards.
 
 ## Look something up

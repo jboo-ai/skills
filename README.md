@@ -2,10 +2,14 @@
 
 # The Jboo skill for coding agents
 
+English · [简体中文](README.zh-CN.md)
+
 [Jboo](https://jboo.ca) is a home for web apps and web games. This repository holds the skill Jboo publishes for developers. With it, a coding agent can:
 
 - read your project and tell you which Jboo features suit it, with the files each one builds on. This changes nothing;
 - build the features you choose, one at a time, in your project's own framework, and run each one's checklist. They range from the listing in Discover, Sign in with Jboo and friend invites to cloud saves, achievements, profile widgets, notifications, webhooks and WebMCP tools.
+
+Ask in English or in Chinese. It answers in the language you use, and in Chinese it calls the console's buttons what the Chinese console calls them.
 
 ## Install
 

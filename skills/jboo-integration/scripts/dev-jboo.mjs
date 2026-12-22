@@ -4,7 +4,7 @@
 // (GET /api/platform/v1/apps/<app id>/me with the token as Bearer) and by checking the signature against the key set
 // it publishes (/.well-known/jwks.json).
 //
-//   node dev-jboo.mjs --app <app id> [--port 8787]
+//   node dev-jboo.mjs --app <app id> [--port 8787] [--lang en|zh]
 //
 // Then start the app's server with JBOO_URL=http://localhost:8787 and JBOO_APP_ID=<app id>, and ask for tokens:
 //
@@ -25,10 +25,11 @@
 import crypto from 'node:crypto';
 import http from 'node:http';
 
-const HELP = `A stand-in for Jboo on this machine, to test how an app's server finds out who a launch token is for.
+const HELP = {
+  en: `A stand-in for Jboo on this machine, to test how an app's server finds out who a launch token is for.
 It runs until it is stopped, listens on 127.0.0.1 only, and nothing it signs is accepted by a real Jboo.
 
-usage: node dev-jboo.mjs --app <app id> [--port 8787]
+usage: node dev-jboo.mjs --app <app id> [--port 8787] [--lang en|zh]
 
 Start the app's server with JBOO_URL=http://localhost:8787 and JBOO_APP_ID=<app id>, then:
 
@@ -42,18 +43,54 @@ Start the app's server with JBOO_URL=http://localhost:8787 and JBOO_APP_ID=<app 
 /token also takes sub, name, ent (owned, free, developer), ttl (1 to 600 seconds) and, with ent=free,
 the gate: free, paid (comma-separated paths) and rest (free, paid).
 
+--lang is the language of what it prints here, en or zh; without it, the computer's. What it answers to requests
+does not change with it.
+
 example:
   node dev-jboo.mjs --app your-app-id
   curl -s "http://localhost:8787/token?bad=expired"
 
-exit codes: 2 wrong arguments. Needs Node.js 18.17 or later.`;
+exit codes: 2 wrong arguments. Needs Node.js 18.17 or later.`,
+  zh: `在这台电脑上充当 Jboo，用来测试应用的服务器怎样查出启动令牌代表谁。
+它一直运行到你停掉为止，只监听 127.0.0.1。它签发的令牌，真正的 Jboo 一律不认。
+
+用法：node dev-jboo.mjs --app <应用 ID> [--port 8787] [--lang en|zh]
+
+启动应用的服务器时设置 JBOO_URL=http://localhost:8787 和 JBOO_APP_ID=<应用 ID>，然后请求：
+
+  GET /token                                 正常的令牌：应用库里有这个应用的人
+  GET /token?ent=free                        没有加入应用库就打开的人
+  GET /token?bad=<原因>                      服务器必须拒绝的令牌。<原因> 是下面之一：
+                                             expired、aud、iss、key、typ、hs256、none
+  GET /api/platform/v1/apps/<应用 ID>/me     Bearer 令牌代表谁，回答和 Jboo 一样
+  GET /.well-known/jwks.json                 公钥，给自己验签的服务器用
+
+/token 还接受 sub、name、ent（owned、free、developer）、ttl（1 到 600 秒）；ent=free 时还有
+gate 的内容：free、paid（用逗号分隔的路径）和 rest（free、paid）。
+
+--lang 是它在这里输出的语言，en 或 zh；不写时跟随电脑的语言。它对请求的回答不随语言变。
+
+例子：
+  node dev-jboo.mjs --app your-app-id
+  curl -s "http://localhost:8787/token?bad=expired"
+
+退出码：2 参数不对。需要 Node.js 18.17 或更高版本。`,
+};
 
 const args = process.argv.slice(2);
-if (args.includes('--help') || args.includes('-h')) { console.log(HELP); process.exit(0); }
+const langAt = args.indexOf('--lang');
+const asked = langAt < 0 ? undefined : args.splice(langAt, 2)[1] ?? '';
+const lang = ['en', 'zh'].includes(asked) ? asked : /^zh\b/i.test(Intl.DateTimeFormat().resolvedOptions().locale) ? 'zh' : 'en';
+/** One message in the language of this run. */
+const say = (en, zh) => (lang === 'zh' ? zh : en);
+if (args.includes('--help') || args.includes('-h')) { console.log(HELP[lang]); process.exit(0); }
 const value = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : fallback; };
 const app = value('app');
 const port = Number(value('port', '8787'));
-if (!app || !/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(app) || !Number.isInteger(port) || port < 1 || port > 65535) { console.error('usage: node dev-jboo.mjs --app <app id> [--port 8787]   (--help explains what it answers)'); process.exit(2); }
+if ((asked !== undefined && asked !== lang) || !app || !/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(app) || !Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error(say('usage: node dev-jboo.mjs --app <app id> [--port 8787] [--lang en|zh]   (--help explains what it answers)', '用法：node dev-jboo.mjs --app <应用 ID> [--port 8787] [--lang en|zh]   （它回答什么，见 --help）'));
+  process.exit(2);
+}
 
 const origin = `http://localhost:${port}`;
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -147,9 +184,9 @@ http.createServer((req, res) => {
     res.end('This is a stand-in for Jboo. It signs test tokens (/token), says who one is for (/api/platform/v1/apps/<app id>/me) and publishes its keys (/.well-known/jwks.json). Nothing else of Jboo is here.\n');
   }
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Stand-in Jboo for app ${app} on ${origin}`);
-  console.log(`  start your server with:  JBOO_URL=${origin} JBOO_APP_ID=${app}`);
-  console.log(`  a good token:            curl -s "${origin}/token"`);
-  console.log(`  ones to refuse:          curl -s "${origin}/token?bad=expired"   (${BAD.join(' | ')})`);
-  console.log(`  who a token is for:      curl -s ${origin}/api/platform/v1/apps/${app}/me -H "Authorization: Bearer <token>"`);
+  console.log(say(`Stand-in Jboo for app ${app} on ${origin}`, `正在 ${origin} 充当 Jboo，应用是 ${app}`));
+  console.log(`  ${say('start your server with:  ', '启动你的服务器：')}JBOO_URL=${origin} JBOO_APP_ID=${app}`);
+  console.log(`  ${say('a good token:            ', '正常的令牌：    ')}curl -s "${origin}/token"`);
+  console.log(`  ${say('ones to refuse:          ', '要拒绝的令牌：  ')}curl -s "${origin}/token?bad=expired"   (${BAD.join(' | ')})`);
+  console.log(`  ${say('who a token is for:      ', '令牌代表谁：    ')}curl -s ${origin}/api/platform/v1/apps/${app}/me -H "Authorization: Bearer <${say('token', '令牌')}>"`);
 });

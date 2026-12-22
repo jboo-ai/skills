@@ -266,7 +266,7 @@ Rules that keep the analysis useful:
 
 ## 5. Report in chat
 
-Answer in the language the developer writes in, headings and column names included (the shape below is in English only to show it). Module ids stay as they are. Keep secrets, source snippets, real user data and the directory tree out of the report.
+Answer in the language the developer writes in, headings and column names included (the shape below is in English only to show it). For Chinese, `zh.md` in this folder has the headings, the modules' names and what the console calls its buttons. Module ids stay as they are. Keep secrets, source snippets, real user data and the directory tree out of the report.
 
 Use this shape:
 
