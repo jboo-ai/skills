@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jboo"
+  short_description: "Connect your web app to Jboo"
+  default_prompt: "Use $jboo-integration to look at this app and tell me which Jboo features suit it. Wait for my choice before you change anything."

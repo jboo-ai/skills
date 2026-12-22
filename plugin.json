@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jboo",
+  "version": "1.0.0",
+  "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
+  "author": {
+    "name": "Jboo",
+    "url": "https://jboo.ca"
+  },
+  "homepage": "https://jboo.ca/docs/skill/",
+  "repository": "https://github.com/jboo-ai/skills",
+  "license": "Apache-2.0",
+  "keywords": ["jboo", "web-apps", "web-games", "oauth", "webmcp", "sdk"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Jboo",
+        "shortDescription": "Connect your web app to Jboo",
+        "longDescription": "Jboo is a home for web apps and web games. This skill reads your project and tells you which Jboo features suit it, then builds the ones you choose in your own framework and tests each one: the listing in Discover, Sign in with Jboo, friend invites, cloud saves, achievements, profile widgets, notifications, webhooks and WebMCP tools.",
+        "developerName": "Jboo",
+        "category": "Developer Tools",
+        "websiteURL": "https://jboo.ca",
+        "defaultPrompt": [
+          "What could this app do on Jboo? Look at the code and tell me what is worth connecting.",
+          "Get this app ready to be listed on Jboo.",
+          "Let players invite their Jboo friends into a room."
+        ],
+        "brandColor": "#F7D21A",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "jboo",
+  "displayName": "Jboo",
+  "version": "1.0.0",
+  "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
+  "author": {
+    "name": "Jboo"
+  },
+  "homepage": "https://jboo.ca/docs/skill/",
+  "repository": "https://github.com/jboo-ai/skills",
+  "license": "Apache-2.0",
+  "keywords": ["jboo", "web-apps", "web-games", "oauth", "webmcp", "sdk"],
+  "logo": "assets/icon.png"
+}

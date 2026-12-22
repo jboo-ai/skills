@@ -1,0 +1,16 @@
+{
+  "name": "jboo",
+  "description": "The Jboo skill for coding agents, published by Jboo.",
+  "owner": {
+    "name": "Jboo",
+    "url": "https://jboo.ca"
+  },
+  "plugins": [
+    {
+      "name": "jboo",
+      "source": "./",
+      "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
+      "category": "development"
+    }
+  ]
+}

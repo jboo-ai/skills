@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "jboo",
+  "displayName": "Jboo",
+  "version": "1.0.0",
+  "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "What could this app do on Jboo? Look at the code and tell me what is worth connecting.",
+    "Get this app ready to be listed on Jboo.",
+    "Let players invite their Jboo friends into a room."
+  ],
+  "author": {
+    "name": "Jboo",
+    "url": "https://jboo.ca"
+  },
+  "homepage": "https://jboo.ca/docs/skill/",
+  "repository": "https://github.com/jboo-ai/skills",
+  "license": "Apache-2.0",
+  "keywords": ["jboo", "web-apps", "web-games", "oauth", "webmcp", "sdk"]
+}

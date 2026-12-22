@@ -1,0 +1,43 @@
+# Create and release an app
+
+An app page people can open after domain verification and first-release review.
+
+| | |
+| --- | --- |
+| **You add** | One text file on your site |
+| **Works in** | Desktop app, Web version |
+| **Needs first** | Nothing |
+| **People are asked to allow** | Nothing |
+| **In the console** | My apps → Start the draft. Verify your address, test the app and choose Submit for public review. If it returns to Draft, read Sent back, correct the same product and submit it again. |
+| **Shortest version** | `/.well-known/jboo-app.txt  →  jboo-app=YOUR-APP-ID` |
+
+Reference, for a fact this file leaves open: https://jboo.ca/docs/listing.md, https://jboo.ca/docs/ownership.md, https://jboo.ca/docs/release.md, https://jboo.ca/docs/checklist.md
+
+---
+
+Task: get this app ready to be listed on Jboo and to run inside Jboo. The app page itself is drafted in Jboo's developer console from the app's address; these are the parts that live in this codebase. Use only public addresses for listings, artwork, redirects and room links. Remove credentials, sign-in codes and temporary signatures before any request. Never transmit source code or environment files to Jboo.
+
+1. In Publishing, check whether the app address is already verified by a site claim. If it is, proceed to step 2. Otherwise claim the domain using DNS or the console’s website proof, or verify this app alone: serve a plain-text file at /.well-known/jboo-app.txt from the app's own origin, answered directly with 200 and no redirect, holding the line:
+   jboo-app=YOUR-APP-ID
+   If the file exists, add the line and keep the others. On a static host make sure dot-folders are published: GitHub Pages with Jekyll needs include: [".well-known"] in _config.yml or an empty .nojekyll; MkDocs (1.5 or newer) wants the file in docs/.well-known/ and exclude_docs: '!.well-known' in mkdocs.yml, because it leaves dot-folders out too.
+2. Check framing only if the developer wants embedded play. Preserve the existing header policy unless the developer approves a change for these specific pages.
+   - No frame-ancestors and no X-Frame-Options: any site may frame it already, Jboo included. Change nothing here. (A policy of frame-ancestors 'self' https://app.jboo.ca would protect it from being framed by strangers, and would also stop every other site that embeds it today: suggest it to the developer, do not add it unasked.)
+   - A frame-ancestors list: propose adding https://app.jboo.ca on the intended route. Keep existing trusted origins.
+   - X-Frame-Options DENY or SAMEORIGIN: keep the policy. Offer a new tab, or a dedicated embed route with an explicit frame-ancestors allowlist.
+   - The app must never be framed: leave the headers alone and tell the developer to turn "Web instant play" off in the console.
+3. Make the front page describe itself, because Jboo drafts the app page from it: a <title>, <meta name="description">, og:title, og:description and og:image as a whole https address (1200×630 or larger reads well). If the project has a Web App Manifest, its short_name, name and description are read ahead of those tags, and its landscape screenshots become pictures. The draft takes no icon from the page: on an app page the picture is the cover. If the project has no artwork, say so and leave the picture to the developer rather than inventing one.
+4. Inside a frame, do not depend on cookies or browser storage (browsers block or partition them for a framed site), on alert/confirm/prompt, or on navigating the top window.
+
+When you are done, check each of these and say how you checked it:
+- [ ] The console shows the deployed app address as verified. For app-file verification, curl -i <app origin>/.well-known/jboo-app.txt answers 200 with the line, as text, with no redirect.
+- [ ] The app's pages can be framed by https://app.jboo.ca (or the developer was told to turn Web instant play off), and no site that could frame the app before has been shut out without the developer knowing.
+- [ ] The front page has a title and a description, and a picture (og:image) or the developer was told it has none.
+- [ ] Nothing else about the app changed. This step needs no secret key: do not add one.
+
+Stop here unless the developer asked you to publish: getting an app ready is not a request to submit it. When they did, and the selected integrations have been tested on the draft, finish in the console:
+1. Save the deployed public HTTPS entry URL, including its path. Check the app name, cover and category. Use Open it and test the real app as its developer.
+2. Select Submit for public review for the first listing, including a free app. This also requests any missing site review. Open the same product to follow its status. Withdraw removes the product from its queue; the website review has its own decision.
+3. If the product returns to Draft, read the reviewer’s note under Sent back. Correct the requested field or deploy the fix on the same verified site. Reopen the app to check it, then select Submit for public review again on this product. Keep the same App ID and confirm the status returns to In review. A previous note may remain visible while the new review is pending. Entering the public product queue, including resubmission, is limited to 12 times per developer per hour. On a 429 wait for Retry-After before submitting. To check status, reopen the product.
+4. A website restriction is handled under Site review → Request another review. For an already listed app changing its address or capabilities, submit a revision instead.
+5. After a reviewer approves the product and its website is cleared, check the status is Listed. With an ordinary non-tester account, find the app in Discover and open its listing. Open the app from there. Give the developer the app page's address and observed status.
+(This step uses no secret key: JBOO_SECRET_KEY is not needed for it.)

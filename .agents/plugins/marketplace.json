@@ -1,0 +1,20 @@
+{
+  "name": "jboo",
+  "interface": {
+    "displayName": "Jboo"
+  },
+  "plugins": [
+    {
+      "name": "jboo",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
