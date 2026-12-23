@@ -16,6 +16,8 @@
 //       bad=key         signed by someone else, under the same key id          bad=typ    an ID token, not a launch token
 //       bad=hs256       HS256, with the public key used as its secret          bad=none   not signed at all
 //
+//   curl -s "http://localhost:8787/token?name="        someone who has not shared their name with the app: it is empty
+//
 //   Other parameters: sub (default dev-user-1), name (Dev Player), ent (owned | free | developer),
 //   with ent=free the token's gate: free and paid (comma-separated paths) and rest (free | paid, default free),
 //   ttl (1 to 600 seconds, default 600).
@@ -35,6 +37,7 @@ Start the app's server with JBOO_URL=http://localhost:8787 and JBOO_APP_ID=<app 
 
   GET /token                                 a good token: someone who has the app in their library
   GET /token?ent=free                        someone who opened it without adding it
+  GET /token?name=                           someone who has not shared their name with the app
   GET /token?bad=<reason>                    a token the server must refuse. <reason> is one of
                                              expired, aud, iss, key, typ, hs256, none
   GET /api/platform/v1/apps/<app id>/me      who the Bearer token is for, answered the way Jboo does
@@ -60,6 +63,7 @@ exit codes: 2 wrong arguments. Needs Node.js 18.17 or later.`,
 
   GET /token                                 正常的令牌：应用库里有这个应用的人
   GET /token?ent=free                        没有加入应用库就打开的人
+  GET /token?name=                           没有把名字分享给应用的人，名字是空的
   GET /token?bad=<原因>                      服务器必须拒绝的令牌。<原因> 是下面之一：
                                              expired、aud、iss、key、typ、hs256、none
   GET /api/platform/v1/apps/<应用 ID>/me     Bearer 令牌代表谁，回答和 Jboo 一样
@@ -141,7 +145,8 @@ function token(q) {
     iss: bad === 'iss' ? 'https://another-jboo.example' : origin,
     aud: bad === 'aud' ? 'another-app' : app,
     sub: q.get('sub') || 'dev-user-1',
-    name: q.get('name') || 'Dev Player',
+    // ?name= with nothing after it is somebody who has not shared their name with the app.
+    name: q.get('name') ?? 'Dev Player',
     ent,
     ...(ent === 'free' ? { gate: { free: paths(q.get('free')), paid: paths(q.get('paid')), rest: q.get('rest') === 'paid' ? 'paid' : 'free' } } : {}),
     iat,

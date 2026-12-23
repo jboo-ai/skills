@@ -1,5 +1,5 @@
 {
   "name": "jboo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets."
 }

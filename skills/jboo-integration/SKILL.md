@@ -32,7 +32,7 @@ In the integration:
 - **A token is for one app.** Ask Jboo who it is for with this app's id in the address, `GET https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/me`: Jboo refuses a token made for any other app. A server that checks the signature itself must also check that `aud` is this app's id, `iss` is its `JBOO_URL`, the header's `typ` is `jbo-launch+jwt`, and the algorithm is RS256.
 - **Do not rely on cookies or storage in the frame.** Browsers block third-party cookies there and may block or partition `localStorage`, `sessionStorage` and IndexedDB. Use the token for identity, and wrap storage access so a refusal cannot stop the page.
 - **The app works without Jboo.** Guard every use of the SDK with `if (window.Jboo?.embedded || window.Jboo?.launched)`. In a tab opened from Discover, `launched` is true and `embedded` is false. On a direct visit keep the app's own login.
-- **Ask for the least.** Request a scope only for a feature that needs it: sign-in starts with `openid`, and `profile` is added to show a name or picture. Keep private paths, tokens, save contents and emails out of presence, room codes, links, logs and AI prompts.
+- **Ask for the least.** Request a scope only for a feature that needs it: sign-in starts with `openid`, and `profile` is added to show a name or picture. Inside Jboo the person is asked when they first open the app whether it may have those, so handle `name` as `""` and `picture` as `null` everywhere. Keep private paths, tokens, save contents and emails out of presence, room codes, links, logs and AI prompts.
 
 ## Where to start
 
@@ -152,6 +152,7 @@ Start the app's server with `JBOO_URL=http://localhost:8787 JBOO_APP_ID=YOUR-APP
 ```sh
 curl -s "http://localhost:8787/token"              # accept: has the app in their library
 curl -s "http://localhost:8787/token?ent=free"     # accept: opened it without adding it
+curl -s "http://localhost:8787/token?name="        # accept: has not shared their name, so it is empty
 curl -s "http://localhost:8787/token?bad=expired"  # refuse, and also bad=aud, iss, key, typ, hs256, none
 ```
 
