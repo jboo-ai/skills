@@ -1,7 +1,7 @@
 {
   "name": "jboo",
   "displayName": "Jboo",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
   "author": {
     "name": "Jboo"
