@@ -3,7 +3,7 @@
 // the ownership file, headers that let Jboo frame the app, and a front page that describes itself.
 //   node check-listing.mjs <app URL> <app id> [jboo origin]
 //   node check-listing.mjs <app URL> [jboo origin]      (before the app exists in Jboo: no ownership file yet)
-// A failed page load or requested file check exits 1. Metadata and framing are advisory.
+// Failed page, framing or requested ownership checks exit 1. Metadata is advisory.
 const HELP = {
   en: `Checks what a Jboo listing needs from an app's own address, the way Jboo reads it: the ownership file,
 headers that let Jboo show the app in a frame, and a front page with a title, a description and a picture.
@@ -22,8 +22,8 @@ examples:
   node check-listing.mjs https://your-app.example https://app.jboo.ca
   node check-listing.mjs http://localhost:3000/play your-app-id https://app.jboo.ca --json
 
-exit codes: 0 the page and the ownership file passed (framing, metadata and cover only warn)
-            1 the page or the ownership file failed
+exit codes: 0 the page, framing and requested ownership checks passed (metadata and cover only warn)
+            1 the page, framing or ownership check failed
             2 wrong arguments
 
 It requests only the app's address, changes nothing, and cannot tell whether a review will pass.
@@ -44,8 +44,8 @@ Needs Node.js 18.17 or later.`,
   node check-listing.mjs https://your-app.example https://app.jboo.ca
   node check-listing.mjs http://localhost:3000/play your-app-id https://app.jboo.ca --json
 
-退出码：0 页面和验证文件都通过（嵌入、标题简介和图片只提醒）
-        1 页面或验证文件没有通过
+退出码：0 页面、内嵌和要求验证的文件都通过（标题简介和图片只提醒）
+        1 页面、内嵌或验证文件没有通过
         2 参数不对
 
 它只请求应用的网址，不改动任何东西，也不能判断审核会不会通过。
@@ -107,7 +107,7 @@ if ((asked !== undefined && asked !== lang) || !isWebAddress(appArg) || (appId !
 }
 const app = new URL(appArg);
 const origin = app.origin;
-const jboo = jbooArg ? new URL(jbooArg).origin : null;
+const jboo = jbooArg ? new URL(jbooArg).origin : 'https://app.jboo.ca';
 const line = `jboo-app=${appId}`;
 // Jboo also takes the file and the line an app set up under the product's earlier name (Jbo) has.
 const NAMES = ['jboo-app', 'jbo-app'];
@@ -165,17 +165,18 @@ else {
 }
 
 /** Whether one source of a frame-ancestors list lets this Jboo in: any origin, its scheme, a wildcard over its name, or its origin. */
-const covers = (source, host) => {
+function covers(source, host, page) {
   const token = source.toLowerCase();
-  if (token === "'none'" || token === "'self'") return false;
-  if (token === '*' || token === 'http:') return true;
-  if (token === 'https:') return host.protocol === 'https:';
-  try {
-    const name = (token.includes('://') ? token.slice(token.indexOf('://') + 3) : token).split('/')[0];
-    if (name.startsWith('*.')) return host.hostname.toLowerCase().endsWith(name.slice(1));
-    return new URL(token.includes('://') ? token : `${host.protocol}//${token}`).origin === host.origin;
-  } catch { return false; }
-};
+  if (token === "'self'") return page?.origin === host.origin;
+  if (token === '*') return true;
+  const matchesScheme = (scheme) => scheme === host.protocol || (scheme === 'http:' && host.protocol === 'https:');
+  if (token.endsWith(':')) return matchesScheme(token);
+  const match = /^(?:(https?:)\/\/)?(\*|(?:\*\.)?[a-z0-9.-]+)(?::(\*|\d+))?(?:\/)?$/.exec(token);
+  if (!match || !matchesScheme(match[1] ?? page?.protocol ?? host.protocol)) return false;
+  const [, , name, port] = match;
+  if (port !== '*' && (port ? Number(port) !== Number(host.port || (host.protocol === 'https:' ? 443 : 80)) : !!host.port)) return false;
+  return name === '*' || (name.startsWith('*.') ? host.hostname.endsWith(name.slice(1)) : host.hostname === name);
+}
 
 // Examine each redirect *before* issuing the next request. A preview server on a different port is another app.
 async function readPage() {
@@ -205,20 +206,18 @@ try {
   const res = await readPage();
   const landed = new URL(res.url);
   report('page', 'passed', say('The app page answered successfully on its own host.', '应用的页面在自己的域名上正常打开。'), false);
-  // As browsers do, and as Jboo does when it drafts the app page: a frame-ancestors list decides, every such list
-  // (there is one for each policy sent) has to let Jboo in, and X-Frame-Options counts only when there is none.
-  const lists = (res.headers.get('content-security-policy') || '').split(/[;,]/).map((d) => d.trim())
-    .filter((d) => /^frame-ancestors(\s|$)/i.test(d)).map((d) => d.split(/\s+/).slice(1));
-  // Without the Jboo origin only a list that lets every https site in can be called open.
-  const host = jboo ? new URL(jboo) : new URL('https://jboo.invalid');
-  const shut = lists.find((sources) => !sources.some((s) => covers(s, host)));
-  const xfo = (res.headers.get('x-frame-options') || '').split(',')[0].trim().toUpperCase();
-  const elsewhere = /^ALLOW-FROM\s/.test(xfo) && !covers(xfo.replace(/^ALLOW-FROM\s+/, ''), host);
-  if (shut) report('framing', 'warning', say(`frame-ancestors does not explicitly allow ${jboo ?? 'Jboo'}. Add the Jboo origin, or turn "Web instant play" off in the console.`,
-    `frame-ancestors 没有写明允许 ${jboo ?? 'Jboo'}。加上 Jboo 的地址，或者在控制台关掉「网页即开即玩」。`));
-  else if (!lists.length && (xfo === 'DENY' || xfo === 'SAMEORIGIN' || elsewhere)) report('framing', 'warning', say(`X-Frame-Options stops Jboo showing the app in a frame on the web. Send Content-Security-Policy: frame-ancestors 'self' ${jboo ?? '<the Jboo origin>'} in its place, or turn "Web instant play" off in the console.`,
-    `X-Frame-Options 不让 Jboo 网页版用框架显示应用。改为发送 Content-Security-Policy: frame-ancestors 'self' ${jboo ?? '<Jboo 的地址>'}，或者在控制台关掉「网页即开即玩」。`));
-  else report('framing', 'passed', say('the front page may be shown in a frame by Jboo', 'Jboo 可以用框架显示首页'));
+  // Each enforced policy contributes only its first frame-ancestors directive.
+  const lists = (res.headers.get('content-security-policy') || '').split(',').flatMap(policy =>
+    policy.split(';').map(d => d.trim()).find(d => /^frame-ancestors(?:\s|$)/i.test(d)) ?? []);
+  const host = new URL(jboo);
+  const shut = lists.some(d => !d.split(/\s+/).slice(1).some(s => covers(s, host, landed)));
+  const xfo = new Set((res.headers.get('x-frame-options') || '').toUpperCase().split(',').map(v => v.trim()).filter(Boolean));
+  const blocked = xfo.has('DENY') || (xfo.has('SAMEORIGIN') && (landed.origin !== host.origin || xfo.size > 1)) || (xfo.has('ALLOWALL') && xfo.size > 1);
+  if (shut || (!lists.length && blocked)) {
+    failed = true;
+    report('framing', 'failed', say(`Remove blocking X-Frame-Options and allow ${jboo} in every frame-ancestors policy on the final page.`,
+      `请移除阻止内嵌的 X-Frame-Options，在最终页面的每条 frame-ancestors 策略里允许 ${jboo}。`));
+  } else report('framing', 'passed', say('the front page may be shown in a frame by Jboo', 'Jboo 可以用框架显示首页'));
   const html = await readPrefix(res, 400_000);
   const has = (re) => re.test(html);
   // The icon is not looked for: a draft takes none from the page. The developer adds one under Photos and video.

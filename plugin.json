@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jboo",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Finds which Jboo features fit your web app or game, then builds and tests the ones you choose: listing, sign-in, friends, cloud saves, achievements, widgets.",
   "author": {
     "name": "Jboo",

@@ -31,7 +31,7 @@ In the integration:
 - **A person is a `sub`.** It is stable inside this app and different in every other app. Keep their data under it. Do not ask for, store or show a Jboo user id, an email or a friends list unless a scope the person allowed gives it.
 - **A token is for one app.** Ask Jboo who it is for with this app's id in the address, `GET https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/me`: Jboo refuses a token made for any other app. A server that checks the signature itself must also check that `aud` is this app's id, `iss` is its `JBOO_URL`, the header's `typ` is `jbo-launch+jwt`, and the algorithm is RS256.
 - **Do not rely on cookies or storage in the frame.** Browsers block third-party cookies there and may block or partition `localStorage`, `sessionStorage` and IndexedDB. Use the token for identity, and wrap storage access so a refusal cannot stop the page.
-- **The app works without Jboo.** Guard every use of the SDK with `if (window.Jboo?.embedded || window.Jboo?.launched)`. In a tab opened from Discover, `launched` is true and `embedded` is false. On a direct visit keep the app's own login.
+- **Check embedding and real use.** A connected app must open inside https://app.jboo.ca after redirects and successfully call a Jboo feature during testing or normal use. Permissions, widgets, announcements and incoming webhooks alone do not count. For page edits alone, claim the website. Keep the app working on direct visits too.
 - **Ask for the least.** Request a scope only for a feature that needs it: sign-in starts with `openid`, and `profile` is added to show a name or picture. Inside Jboo the person is asked when they first open the app whether it may have those, so handle `name` as `""` and `picture` as `null` everywhere. Keep private paths, tokens, save contents and emails out of presence, room codes, links, logs and AI prompts.
 
 ## Where to start
@@ -41,7 +41,7 @@ In the integration:
 | Only the texts for the app page | Write them from what the developer gives or points you to, and ask for what is missing. Do not read the rest of the project or run a script for this. Reply with `{"tagline": "…", "description": "…"}`: one line of at most 160 characters, then one or two short paragraphs, in plain text with no links, no markup and nothing invented. The page keeps its texts by language, English and 简体中文: give one object for each the developer wants, written for its readers and not word for word. Jboo translates for a language left out. They choose the language above the title, then paste the object under **App description → Draft with AI**. |
 | To "connect to Jboo", or to know what would fit | Follow `analyze.md`. It changes nothing and ends with their choice. Then build what they chose. |
 | One named feature | Read its file under Modules, after the ones it needs. Add no others. |
-| Their app in Discover | `modules/listing.md`. A listing alone needs no SDK. |
+| Their app in Discover | `modules/listing.md` and a feature that fits the app, such as Sign in with Jboo. Leave website addresses and QR codes out of descriptions, pictures, videos and updates. |
 | To start from an empty project | Make a small page that works at its own address, then `modules/listing.md` and `modules/launch.md`. |
 | Only a link to an app, a public room or a community | `modules/links.md`. It needs no SDK and no session. |
 | To tell people about a new version | `modules/updates.md`. Draft the note in the chat and publish it when they say so. |
@@ -139,7 +139,7 @@ The two scripts are in this skill's folder: from the project, call them by their
 node scripts/check-listing.mjs https://their-app.example/play YOUR-APP-ID https://app.jboo.ca
 ```
 
-Give it the address people open, path included. A local server works. Leave the app id out when there is none yet, or when the domain was verified another way. It exits with 0 when the page and the ownership file pass, 1 when one fails and 2 for wrong arguments. Framing, the page's description and its picture only warn, and a check it could not make is marked as skipped, so a 0 does not cover them: read those lines too, or `--json`, which gives each check its status. It cannot tell whether a review will pass.
+Give it the address people open, path included. A local server works. Omit the app ID if there is none or the developer verified the domain another way. It exits with 0 when the page, embedding and requested ownership check pass, 1 when one fails and 2 for wrong arguments. Metadata and cover checks are advisory. Read the individual results in `--json`. Confirm actual feature use and review status in the developer console.
 
 **Who a token is for.** This stands in for Jboo. It runs until it is stopped, so start it in the background:
 

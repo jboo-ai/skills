@@ -46,7 +46,7 @@ Before features, say plainly whether the app will work well when people open it 
 
 | Check | What is fine | What to tell the developer |
 | --- | --- | --- |
-| Framing | No `X-Frame-Options: DENY` or `SAMEORIGIN`, and no CSP `frame-ancestors` that leaves out https://app.jboo.ca. | It is a security policy, so keep it and give the choice: allow https://app.jboo.ca in `frame-ancestors` on the pages Jboo opens, or turn **Web instant play** off in the app's settings, and people on the web version get an **Open in new tab** button. The desktop app is not affected. |
+| Framing | Check the final response after redirects. Every enforced `frame-ancestors` must allow https://app.jboo.ca. | Ask before changing policy. On the app route remove blocking `X-Frame-Options` and set `Content-Security-Policy: frame-ancestors https://app.jboo.ca` to allow only Jboo. If embedding is unavailable, suggest claiming the website for page edits. |
 | Frame-busting code | No `if (top !== self) top.location = …`. | Remove it, or let https://app.jboo.ca through. |
 | Cookies | Identity does not depend on a cookie set in the frame. | `SameSite=None; Secure` lets a cookie be sent there and does not stop a browser from blocking it. Inside Jboo, use the launch token (module `launch`) instead of a cookie session. |
 | Storage | Reads of `localStorage`, `sessionStorage` and IndexedDB are wrapped so a refusal cannot stop the page. | Browsers may block or partition storage in a frame; wrap access, or keep progress with `saves` or on the server. |
@@ -66,11 +66,11 @@ List your app on Jboo and post release notes.
 
 #### `listing`: Create and release an app
 
-An app page people can open after domain verification and first-release review.
+A page for an app that opens inside Jboo, uses a platform feature and passes review.
 
-- **Look for:** Any web app that people open at an address. Check the address is HTTPS in production, the front page has a <title>, a meta description and an og:image, and the pages may be framed (no X-Frame-Options: DENY / SAMEORIGIN and no CSP frame-ancestors that shuts other sites out), since the web version of Jboo shows the app in a frame.
-- **What it changes:** An app page and a place in people's libraries: they open the app in one click from the desktop app or the web version, find it in Discover, and review it. Nothing else in the app has to change.
-- **Not worth it when:** The app is already listed, or the developer only wants a link to its app page (that is links). An app that cannot be framed still fits: the web version opens it in a new tab.
+- **Look for:** Check HTTPS, title, description and og:image. A connected app must open inside Jboo after all redirects and successfully call a Jboo feature, including during testing.
+- **What it changes:** A page in Discover where people can review the app and add it to their libraries. Claiming the website alone lets the owner edit the page without the connection badge.
+- **Not worth it when:** For a page edit alone, claim the website. For links to an existing page, use links. When embedding is unavailable, explain what the final page must allow before release.
 - **Needs first:** nothing. **Work:** One text file on your site. **Works in:** Desktop app, Web version.
 
 #### `updates`: Updates and announcements
@@ -279,7 +279,7 @@ Use this shape:
 
 | Check | Result | Where | Fix |
 | --- | --- | --- | --- |
-| Framing | Your choice: `X-Frame-Options: SAMEORIGIN` | `next.config.js:12` | Allow https://app.jboo.ca in `frame-ancestors` for `/play`, or keep it and open in a new tab on the web |
+| Framing | Blocks release: `X-Frame-Options: SAMEORIGIN` | `next.config.js:12` | Allow https://app.jboo.ca in `frame-ancestors` for `/play` and retest |
 | … | Fine | … | — |
 
 ## Recommended
