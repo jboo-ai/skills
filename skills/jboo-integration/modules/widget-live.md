@@ -8,7 +8,7 @@ A page of your app, with its scripts, shown as a widget in a sandboxed frame. Us
 | **Works in** | Desktop app, Web version |
 | **Needs first** | [`listing`](listing.md) |
 | **People are asked to allow** | Nothing |
-| **In the console** | Connect with AI → Widgets: the path of the page. |
+| **In the console** | Integrations & AI → Widgets: the path of the page. |
 | **Shortest version** | `if (Jboo.widget) renderWidget(Jboo.widget.size);` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/widgets-live.md

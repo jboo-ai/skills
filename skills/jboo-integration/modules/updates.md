@@ -8,7 +8,7 @@ Release notes and announcements for users who have your app in their library. Ea
 | **Works in** | Desktop app, Web version, Your server |
 | **Needs first** | [`listing`](listing.md) |
 | **People are asked to allow** | Nothing |
-| **In the console** | Announcements: write a note by hand, or create a secret key under Connect with AI → Secret keys for a release script. To show published notes on your own site, copy the public JSON or RSS link under Announcements → Show announcements on your website. |
+| **In the console** | Announcements: write a note by hand, or create a secret key under Integrations & AI → Secret keys for a release script. To show published notes on your own site, copy the public JSON or RSS link under Announcements → Show announcements on your website. |
 | **Shortest version** | `POST /api/platform/v1/apps/YOUR-APP-ID/updates   (Authorization: Bearer <secret key>)   { key, title, body }` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/updates.md, https://jboo.ca/docs/api-updates.md

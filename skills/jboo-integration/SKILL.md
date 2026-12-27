@@ -7,9 +7,9 @@ compatibility: For coding agents that can read files and run shell commands. The
 
 # Connect an app to Jboo
 
-Jboo (https://app.jboo.ca) is a home for web apps and web games. Each app gets a page in Discover; people add it to their library, open it from there and bring their friends in. The app stays on its developer's own hosting. Jboo shows it in a frame on the web and in a view of its own in the desktop app. An app that connects can also use Jboo's sign-in, friends, saves, achievements, widgets and notifications. Every app on Jboo is free to add.
+Jboo (https://app.jboo.ca) is a home for web apps and web games. Each app gets a page in Discover; people add it to their library, open it from there and bring their friends in. The app stays on its developer's own hosting. Jboo shows it in a frame on the web and in a view of its own in the desktop app. An app that connects can also use Jboo's sign-in, friends, saves, achievements, widgets and notifications.
 
-You are helping the app's developer. They manage it in the developer console, https://app.jboo.ca/developers, which gives each app a public **App id**.
+You are helping the app's developer. They manage it in the developer console, https://app.jboo.ca/developers, which gives each app a public **App ID**.
 
 Answer in the language they write in, and keep code, commands, field names and module ids as they are. In Chinese, read `zh.md` before you answer: it holds what the console calls its buttons in Chinese, the words to use and where the Chinese docs are.
 
@@ -28,17 +28,18 @@ In the developer's project:
 In the integration:
 
 - **The server decides.** A person can change anything in their browser, including what the SDK returns. Decide what they may see or change on the app's server, from a token it checked.
-- **A person is a `sub`.** It is stable inside this app and different in every other app. Keep their data under it. Do not ask for, store or show a Jboo user id, an email or a friends list unless a scope the person allowed gives it.
+- **A person is a `sub`.** It is stable inside this app and different in every other app. Map issuer, App ID and sub to the local user ID. Keep the person’s work under that local ID. Do not ask for, store or show a Jboo user id, an email or a friends list unless a scope the person allowed gives it.
 - **A token is for one app.** Ask Jboo who it is for with this app's id in the address, `GET https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/me`: Jboo refuses a token made for any other app. A server that checks the signature itself must also check that `aud` is this app's id, `iss` is its `JBOO_URL`, the header's `typ` is `jbo-launch+jwt`, and the algorithm is RS256.
 - **Do not rely on cookies or storage in the frame.** Browsers block third-party cookies there and may block or partition `localStorage`, `sessionStorage` and IndexedDB. Use the token for identity, and wrap storage access so a refusal cannot stop the page.
 - **Check embedding and real use.** A connected app must open inside https://app.jboo.ca after redirects and successfully call a Jboo feature during testing or normal use. Permissions, widgets, announcements and incoming webhooks alone do not count. For page edits alone, claim the website. Keep the app working on direct visits too.
+- **Email is optional.** Enter a short purpose under **Sign in with Jboo** before requesting `email`. The user can skip it or withdraw it later. Keep the app usable without both claims and never prompt repeatedly. Check `GET /apps/{appId}/users/{sub}/email-sharing` with a server key periodically and after `email.revoked`. Stop using a withdrawn address.
 - **Ask for the least.** Request a scope only for a feature that needs it: sign-in starts with `openid`, and `profile` is added to show a name or picture. Inside Jboo the person is asked when they first open the app whether it may have those, so handle `name` as `""` and `picture` as `null` everywhere. Keep private paths, tokens, save contents and emails out of presence, room codes, links, logs and AI prompts.
 
 ## Where to start
 
 | The developer wants | Do this |
 | --- | --- |
-| Only the texts for the app page | Write them from what the developer gives or points you to, and ask for what is missing. Do not read the rest of the project or run a script for this. Reply with `{"tagline": "…", "description": "…"}`: one line of at most 160 characters, then one or two short paragraphs, in plain text with no links, no markup and nothing invented. The page keeps its texts by language, English and 简体中文: give one object for each the developer wants, written for its readers and not word for word. Jboo translates for a language left out. They choose the language above the title, then paste the object under **App description → Draft with AI**. |
+| Only the texts for the app page | Write them from what the developer gives or points you to, and ask for what is missing. Do not read the rest of the project or run a script for this. Reply with `{"tagline": "…", "description": "…"}`: one line of at most 160 characters, then one or two short paragraphs, in plain text with no links, no markup and nothing invented. The page keeps its texts by language, English and 简体中文: give one object for each the developer wants, written for its readers and not word for word. Jboo translates for a language left out. They choose the language above the title, then paste the object under **App page → Draft with AI**. |
 | To "connect to Jboo", or to know what would fit | Follow `analyze.md`. It changes nothing and ends with their choice. Then build what they chose. |
 | One named feature | Read its file under Modules, after the ones it needs. Add no others. |
 | Their app in Discover | `modules/listing.md` and a feature that fits the app, such as Sign in with Jboo. Leave website addresses and QR codes out of descriptions, pictures, videos and updates. |
@@ -95,13 +96,13 @@ Read a module's file before building it. It holds the exact calls and a checklis
 
 ## When more than one module fits
 
-- **"Keep each person's scores, progress or settings."** An app with its own server and storage keeps them there under the `sub`: that is `launch`, nothing more. `saves` is for an app with no storage of its own, or for progress that should follow a person to another device. `achievements` is for what should show on their Jboo profile and be compared with friends.
+- **"Keep each person's scores, progress or settings."** An app with its own server and storage keeps them there under the local user ID mapped to the verified `sub`. `saves` is for an app with no storage of its own, or for progress that should follow a person to another device. `achievements` is for what should show on their Jboo profile and be compared with friends.
 - **"Invite friends" in an app with no rooms.** An invite needs a room, match or shared document to land in. Say so before building: making one is most of the work of `invites`.
 - **"Tell people when something happens."** About something that concerns them (their turn, an export that is ready): `notifications`, which each person allows first and can turn off by topic. About a new version, to everyone who keeps the app: `updates`. Neither is a place for advertising, and neither replaces the app's own email for people outside Jboo.
 - **The app also runs on its own site.** `launch` identifies people inside Jboo and `sign-in` on the site. The same person has the same `sub` in both.
 - **"Show our announcements on our site."** The public feed of `updates`, `GET https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/news` (or `?format=rss`), needs no SDK and no key.
 - **"Let AI agents use our app", or "add MCP".** `webmcp` declares tools in the open page, for an agent in the browser. It is not an MCP server. One of those is the app's own, and needs nothing from Jboo.
-- **The app already has accounts.** Leave them alone for people outside Jboo. Someone who arrives from Jboo is the user with that `sub`. Link the two only when the developer asks, and only when the person proves they own the account, never by matching an email.
+- **The app already has accounts.** A connected app with accounts must support Sign in with Jboo and linking an existing account. Keep the site's own form visible by default. Pin the component version, handle cancellation and clear private content on every account change. For direct visits use full-page sign-in and the optional login adapter for the site's own cookie. Invalidate it on disconnect or deletion. Check recovery in a new tab and with the script unavailable. In Jboo offer Continue once, then enter directly. Use `data-jboo-account` and `createAccountLink` or equivalent server checks. Let Jboo show the account picker before linking if no name was shared. Bind the one-time selection to the initiating website session. In addition to the full redirect address, list the picker origin under More origins for pop-up sign-in and the SDK unless it is the app origin or a verified origin. Store only a cookie digest. Read cookies only without an Authorization header and pass the stored sessionHash for automatic rechecks. For private requests use `accounts.check(req, readCookie)`. Return 503 for `retry`, then 401 for a missing `user`. Keep the session on HTTP 401 or 503 and retry reads later. If only an ID is needed, `accounts.user(req)` returns a string or null, including null on temporary failure. Choose one method. Reauthenticate through the site and show what stays before confirmation. Only a temporary account without independent login may move into an established account. Never match by email. Test the same private record from both entries, disconnection, delayed events and reconnection. Apps without accounts can use any qualifying feature without adding login.
 
 ## Settings
 
@@ -110,8 +111,8 @@ Keep these in the server's configuration, and check that it reads them at start.
 | Setting | Where it comes from |
 | --- | --- |
 | `JBOO_URL` | The Jboo the app is registered with, normally https://app.jboo.ca. |
-| `JBOO_APP_ID` | **My apps** → the app → **Publishing → App settings and keys → App id**. Public. It is also the OAuth client id. |
-| `JBOO_SECRET_KEY` | **Connect with AI → Secret keys**. For the server only, never in a page or a browser bundle. Needed for calls as the app, the one-time launch exchange and a confidential OAuth client, and not for identifying people or for browser sign-in with PKCE. |
+| `JBOO_APP_ID` | **My apps** → the app → **Versions & settings → App ID**. Public. It is also the OAuth client id. |
+| `JBOO_SECRET_KEY` | **Integrations & AI → Secret keys**. For the server only, never in a page or a browser bundle. Needed for calls as the app, the one-time launch exchange and a confidential OAuth client, and not for identifying people or for browser sign-in with PKCE. |
 
 Use an app that exists. Create a draft only when the developer asks for one.
 
@@ -160,10 +161,10 @@ It tests the app's own check. No real Jboo accepts what it signs.
 
 **In Jboo.** The developer does this part in the console:
 
-- **Publishing → Open it** opens the app as `developer`. A server treats that like `owned`.
-- **Testing → Open it as** shows what other people get, on a draft too: **Someone who has not added it** (`free`) or **Someone who has it in their library** (`owned`). `403 preview_requires_access` means the app has no part that person could open.
-- An invite needs a second account, added under **Testing** as a tester. It can take part from the app's own site at once. To open a draft in Jboo it must be set to **In their library**, and the app's address verified and its site approved. Changing that setting sends the app's webhook a `purchase.created` or `purchase.refunded` event with `"test": true`.
-- **Connect with AI → Sign-in** makes a ten-minute test token for calls as a person from outside Jboo. What it writes is real: the developer keeps it out of the chat and revokes it afterwards.
+- **Overview → Open in Jboo** opens the app as `developer`. A server treats that like `owned`.
+- **Testers → Open it as** shows what other people get, on a draft too: **Someone who has not added it** (`free`) or **Someone who has it in their library** (`owned`). `403 preview_requires_access` means the app has no part that person could open.
+- An invite needs a second account, added under **Testers** as a tester. It can take part from the app's own site at once. To open a draft in Jboo it must be set to **In their library**, and the app's address verified and its site approved.
+- **Integrations & AI → Sign in with Jboo** makes a ten-minute test token for calls as a person from outside Jboo. What it writes is real: the developer keeps it out of the chat and revokes it afterwards.
 
 ## Look something up
 

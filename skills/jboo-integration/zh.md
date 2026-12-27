@@ -2,6 +2,12 @@
 
 怎么做仍按 `SKILL.md`、`analyze.md` 和各模块的文件。这一份只管中文：哪些词保持原文，控制台的按钮叫什么，报告用什么标题，给哪个文档链接，应用页面的中英文怎么准备。
 
+## 关联账号
+
+自带登录系统的应用接入时，必须支持用 Jboo 登录和关联原账号。首次打开可以点**继续**，以后直接进入。**我在这里已经有账号**要通过原站验证，再展示要保留的资料并确认。只允许把没有其他登录方式的临时号并入原账号。正式账号冲突找网站客服。用网站自己的私有记录核对两个入口，测试断开、重连和迟到通知。无账号应用使用任一合格功能即可。
+
+没分享名字时，关联前由 Jboo 显示选账号界面。选账号请求仅限发起它的网站会话使用一次。除完整重定向地址外，还要登记「弹窗登录和 SDK 可用的其他来源」，应用本身和已验证的来源免填。网站只存 Cookie 摘要和会话摘要。私有请求用 `accounts.check(req, readCookie)`，仅在没有授权头时读 Cookie，返回保存的 `sessionHash` 供自动核对。先看 `retry`，为真时返回 503，提示用户暂时无法核对，请稍后重试。为假且 `user` 为空时返回 401。浏览器收到这两种响应都保留会话，隐藏私有内容，允许重新读取。只需要用户号时用 `accounts.user(req)`，未登录或暂时无法核对都返回 `null`。
+
 ## 语言
 
 - 对话、报告和操作步骤用简体中文，开发者写繁体就用繁体。按中文的习惯写句子，不要逐句翻译英文文件。
@@ -19,12 +25,14 @@
 | desktop app、web version | 桌面端、网页版 |
 | review、reviewer | 审核、审核员 |
 
+申请 `email` 要先在「使用 Jboo 登录」填写用途。用户可跳过或撤回，没收到邮箱也必须能正常使用。服务端定期调用 `server.users(sub).emailSharing()`，收到 `email.revoked` 后停止使用已撤回的邮箱并核对最新状态。
+
 ## 控制台里的名字
 
 下面的表由中文界面的文案生成，和界面一字不差。写操作步骤时照抄，放进「」，用 → 连接，例如：打开「接入与 AI」→「密钥」，点「新建密钥」。
 
 - 开发者用的是英文界面时，写英文名。不知道是哪一种，就写中文名，并在第一次出现时用括号带上英文名。
-- 英文文件里的 `My apps → YOUR-APP-ID → Connect with AI → Sign-in`，中文写成：「我的应用」→ 你的应用 →「接入与 AI」→「登录」。
+- 英文文件里的 `My apps → YOUR-APP-ID → Integrations & AI → Sign in with Jboo`，中文写成：「我的应用」→ 你的应用 →「接入与 AI」→「使用 Jboo 登录」。
 - 表里没有的名字不要自己翻译。到 https://jboo.ca/zh/docs/ 对应的页面里找，加粗的就是界面上的名字；找不到就写英文名，并说明没有查到中文名。
 
 ### 控制台首页「我的应用」
@@ -32,30 +40,30 @@
 | 英文界面 | 中文界面 |
 | --- | --- |
 | My apps | 我的应用 |
-| New app | 新建应用 |
-| Address | 网址 |
-| It has no address yet | 还没有网址 |
-| Start the draft | 开始起草 |
+| Add app | 添加应用 |
+| Connect an app | 接入应用 |
+| I don’t have a URL yet | 先填名称，稍后再加网址 |
+| Create draft | 创建草稿 |
 | Draft | 草稿 |
 | In review | 审核中 |
 | Sent back | 已退回 |
 | Listed | 已上架 |
-| Off sale | 已下架 |
+| Unlisted | 已下架 |
 
 ### 每个应用的菜单
 
 | 英文界面 | 中文界面 |
 | --- | --- |
-| Publishing | 上架与版本 |
-| App description | 应用介绍 |
+| Overview | 概览 |
+| App page | 应用页面 |
 | Photos and video | 图片与视频 |
-| Testing | 测试 |
-| Connect with AI | 接入与 AI |
+| Testers | 测试员 |
+| Integrations & AI | 接入与 AI |
 | Announcements | 公告 |
-| Community and data | 社区与数据 |
+| Data & community | 数据与社区 |
 | Site review | 网站审核 |
 
-### 上架与版本
+### 概览
 
 | 英文界面 | 中文界面 |
 | --- | --- |
@@ -64,27 +72,27 @@
 | Download verification file | 下载验证文件 |
 | Save and verify | 保存并验证 |
 | Verify ownership | 验证归属 |
-| App settings and keys | 应用配置与密钥 |
-| App id | 应用 ID |
+| Versions & settings | 版本与设置 |
+| App ID | 应用 ID |
 | Web instant play | 网页即开即玩 |
 | App links | 应用直达链接 |
 | Preview page | 预览应用页 |
-| Open it | 打开 |
-| Before you submit | 提交前 |
-| Submit for public review | 提交公开发布审核 |
-| Withdraw | 撤回 |
+| Open in Jboo | 在 Jboo 里打开 |
+| Run checks | 开始检查 |
+| Submit for review | 提交审核 |
+| Withdraw submission | 撤回审核申请 |
 | Put revision live | 上线修订 |
 | Submit revision for review | 提交审核 |
 | Submit revision | 提交修订 |
-| Take off sale | 下架 |
+| Unlist | 下架 |
 
-### 应用介绍
+### 应用页面
 
 | 英文界面 | 中文界面 |
 | --- | --- |
-| Title | 标题 |
-| One line about it | 一句话介绍 |
-| Description | 简介 |
+| App name | 应用名称 |
+| One-line summary | 一句话介绍 |
+| Full description | 完整介绍 |
 | Category | 分类 |
 | Tags | 标签 |
 | Draft with AI | 用 AI 起草 |
@@ -93,7 +101,7 @@
 | Review draft | 预览草稿 |
 | Use selected text | 使用所选文案 |
 | Undo draft | 撤销草稿 |
-| Save | 保存 |
+| Save app page | 保存应用页 |
 
 ### 图片与视频
 
@@ -105,7 +113,7 @@
 | Upload video | 上传视频 |
 | Save media | 保存素材 |
 
-### 测试
+### 测试员
 
 | 英文界面 | 中文界面 |
 | --- | --- |
@@ -127,7 +135,7 @@
 | 英文界面 | 中文界面 |
 | --- | --- |
 | Build with AI | 用 AI 开发 |
-| Sign-in | 登录 |
+| Sign in with Jboo | 使用 Jboo 登录 |
 | Secret keys | 密钥 |
 | Widgets | 小组件 |
 | Achievements and leaderboards | 成就与排行榜 |
@@ -160,7 +168,7 @@
 | Banner | 横幅 |
 | List only | 仅列表 |
 | Send a test | 发送测试 |
-| Events | 事件 |
+| Subscribe to events (optional) | 订阅事件（选填） |
 | Signing secret | 签名密钥 |
 | Send a test event | 发送测试事件 |
 | Recent deliveries | 最近的投递 |
@@ -231,7 +239,7 @@
 ```
 
 - 两份说的是同一个应用、同样的事实，但各自写给那种语言的读者看，不要逐句对译。都是纯文本，没有链接和标记。
-- 放进去的步骤：打开「应用介绍」，先在「标题」上方选 English 或简体中文，再点「用 AI 起草」，把这种语言的那份粘贴进去，依次点「预览草稿」「使用所选文案」「保存」。换另一种语言再做一遍。
+- 放进去的步骤：打开「应用页面」，先在「应用名称」上方选 English 或简体中文，再点「用 AI 起草」，把这种语言的那份粘贴进去，依次点「预览草稿」「使用所选文案」「保存应用页」。换另一种语言再做一遍。
 - 只写一种也可以，另一种语言的读者看到的是 Jboo 的译文。分类、图片和标签只填一次。
 
 ## 链接和脚本

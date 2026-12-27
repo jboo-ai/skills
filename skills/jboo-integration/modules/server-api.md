@@ -8,7 +8,7 @@ An HTTP API your server calls with a secret key. It reads and writes a user's da
 | **Works in** | Your server |
 | **Needs first** | [`launch`](launch.md) |
 | **People are asked to allow** | Nothing |
-| **In the console** | Connect with AI → Secret keys: create a secret key for your server. It is shown once. |
+| **In the console** | Integrations & AI → Secret keys: create a secret key for your server. It is shown once. |
 | **Shortest version** | `GET /api/platform/v1/apps/YOUR-APP-ID/users/SUB   (Authorization: Bearer <secret key>)` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/platform-api.md, https://jboo.ca/docs/api-basics.md
@@ -17,7 +17,7 @@ Reference, for a fact this file leaves open: https://jboo.ca/docs/platform-api.m
 
 Task: connect the existing backend to just the Jboo operations this app needs.
 
-On an existing Node.js server, reuse its HTTP client or use the optional single file https://app.jboo.ca/sdk/node/1.1.1/jboo-server.mjs. Before use check SHA-256 25352a39815e28041af30da8e4628c72112550d1800237c04500463b8ad1aff3. Keep it beside the server adapter, outside public assets. No npm install, root config change or new service. Import createJbooServer from './jboo-server.mjs' if chosen. Pass jbooUrl, appId and a server-only secretKey only when needed. Never fall back to a secret key for a missing user token. For a targeted notification require a nonempty recipient list. Omitting to requests a broadcast.
+On an existing Node.js server, reuse its HTTP client or use the optional single file https://app.jboo.ca/sdk/node/1.2.0/jboo-server.mjs. Before use check SHA-256 02f1ac3ba2c1b1e5b1d29a833c094689e87acb701c528ea128321e330da9bcfc. Keep it beside the server adapter, outside public assets. No npm install, root config change or new service. Import createJbooServer from './jboo-server.mjs' if chosen. Pass jbooUrl, appId and a server-only secretKey only when needed. Never fall back to a secret key for a missing user token. For a targeted notification require a nonempty recipient list. Omitting to requests a broadcast.
 
 1. Two ways to call: as a person, with Authorization: Bearer <their access token from Sign in with Jboo, or the launch token inside Jboo>, on https://app.jboo.ca/api/platform/v1/me/...; as the app, with Authorization: Bearer <secret key>, on https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/... and https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/users/{sub}/... .
 2. Operations for a person: GET /me (app-specific sub. An actual launch includes name and picture. OAuth needs profile for either, and for preferred_username and profile), GET /me/friends (friends who use the app; "friends" scope), PUT|DELETE /me/activity, GET /me/saves, GET|PUT|DELETE /me/saves/{slot}, PUT|DELETE /me/widgets/{key}, GET /me/achievements, POST /me/achievements/{key}, POST /me/achievements/{key}/progress { value }, POST /me/leaderboards/{key}, GET|POST /me/invites, POST /me/invites/{id}/accept|decline. GET /leaderboards/{key} (add ?scope=friends for the person's friends; "friends" scope).

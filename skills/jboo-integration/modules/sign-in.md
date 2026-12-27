@@ -8,7 +8,7 @@ Users sign in to your own site with their Jboo account, over OAuth 2.0 and OpenI
 | **Works in** | Your own site, Desktop app, Web version |
 | **Needs first** | [`listing`](listing.md) |
 | **People are asked to allow** | `openid` |
-| **In the console** | Connect with AI → Sign-in: nothing for a pop-up at your app's address; Redirect addresses for a full-page sign-in. |
+| **In the console** | Integrations & AI → Sign in with Jboo: nothing for a pop-up at your app's address; Redirect addresses for a full-page sign-in. |
 | **Shortest version** | `<div data-jboo-signin data-scope="openid"></div>` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/sign-in.md, https://jboo.ca/docs/sign-in-server.md
@@ -24,11 +24,11 @@ Endpoints (also in https://app.jboo.ca/.well-known/openid-configuration):
 - JWKS: https://app.jboo.ca/.well-known/jwks.json (ID tokens are RS256)
 - revoke: https://app.jboo.ca/api/connect/oauth/revoke, introspect: https://app.jboo.ca/api/connect/oauth/introspect
 
-Start with openid. Only request profile for a name or picture. Scopes: openid (sub), profile (name, preferred_username, picture, profile), email (email, email_verified), friends (also needed to read a leaderboard of the person's friends), presence, invites, notifications, saves, widgets, achievements, leaderboards, offline_access (refresh tokens). Ask only for what the app uses.
+Start with openid. Only request profile for a name or picture. Scopes: openid (sub), profile (name, preferred_username, picture, profile), email (email, email_verified), friends (also needed to read a leaderboard of the person's friends), presence, invites, notifications, saves, widgets, achievements, leaderboards, offline_access (refresh tokens). Email requires a purpose in Sign-in and a separate choice. Keep the app usable with neither email field. Check sharing on the server and handle email.revoked. Ask only for what the app uses.
 
 Keep the current registered callbacks. Get the developer's approval before removing one, as removal ends the credentials tied to it. Consent is separate for each redirect and popup destination. On consent_required, offer a sign-in button instead of retrying silently. End local sessions separately when access ends.
 
-This module is sign-in on the app's own site. Knowing who opened the app inside Jboo is the module "Identify users in Jboo"; build it only if the developer asked for it.
+For a connected app with accounts, pair this with "Identify users in Jboo". Keep the site form visible by default, pin the SDK and handle cancellation. Use the optional login action for standalone website cookies. Offer Continue once on launch and support verified linking of existing accounts. The data-jboo-account component and createAccountLink handle both entries. Let Jboo show the account picker before linking if no name was shared. Store only a cookie digest. Read cookies only without an Authorization header and pass the stored sessionHash for automatic rechecks. For private requests use accounts.check(req, readCookie). Return 503 if retry is true, then 401 for a missing user. Keep the session on 401 or 503. Follow the account-link section of the server sign-in guide. If implementing the protocol directly, follow the checks below.
 
 Build it the way that fits this codebase:
 A. The SDK in the page and one request from the server. It is the shortest way and needs no secret key; choose it unless the project already signs people in through an OpenID Connect library, or must keep every Jboo token out of the browser (then B).
@@ -42,7 +42,7 @@ B. The code exchanged on the server, so that no Jboo token reaches the browser: 
    3. Find or create the local user as in A.3.
    4. Keep tokens server-side. Only ask for offline_access if ongoing access is needed. Serialize refresh and keep the replacement token. End the local session and revoke on sign-out or account switch.
 
-Console settings (My apps → YOUR-APP-ID → Connect with AI → Sign-in): a pop-up sign-in needs none on a page of the app's own address or of the origin the developer verified; any other origin goes under "More origins for pop-up sign-in and the SDK". A redirect sign-in and B need the exact address the sign-in returns to under "Redirect addresses": https, or http://localhost while developing.
+Console settings (My apps → YOUR-APP-ID → Integrations & AI → Sign in with Jboo): a pop-up sign-in needs none on a page of the app's own address or of the origin the developer verified; any other origin goes under "More origins for pop-up sign-in and the SDK". A redirect sign-in and B need the exact address the sign-in returns to under "Redirect addresses": https, or http://localhost while developing.
 
 When you are done, check each of these and say how you checked it:
 - [ ] A new person can sign in, a returning person lands on the same local account (same sub).

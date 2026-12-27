@@ -8,7 +8,7 @@ Open the app, a public room, the app page or its community with a link. No SDK o
 | **Works in** | Desktop app, Web version, Your own site |
 | **Needs first** | Nothing |
 | **People are asked to allow** | Nothing |
-| **In the console** | My apps → Publishing → App links |
+| **In the console** | My apps → Versions & settings → App links |
 | **Shortest version** | `<a href="https://app.jboo.ca/shop/p/YOUR-APP-ID?tab=community" rel="noreferrer">Community</a>` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/app-links.md, https://jboo.ca/docs/sdk-reference.md

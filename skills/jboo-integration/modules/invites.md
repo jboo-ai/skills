@@ -8,7 +8,7 @@ Users invite Jboo friends into a room of your app from Jboo's friend picker. A f
 | **Works in** | Desktop app, Web version, Your own site |
 | **Needs first** | [`launch`](launch.md) |
 | **People are asked to allow** | Nothing |
-| **In the console** | Only if an invite should open your own site: Connect with AI → Sign-in, “Room address outside Jboo”. |
+| **In the console** | Only if an invite should open your own site: Integrations & AI → Sign in with Jboo, “Room address outside Jboo”. |
 | **Shortest version** | `await Jboo.invite({ roomCode: 'K7QX', label: 'Round two' });` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/friends-invites.md, https://jboo.ca/docs/rooms.md, https://jboo.ca/docs/invite-flow.md

@@ -8,7 +8,7 @@ A widget drawn from your own HTML and CSS template, in the grid sizes you choose
 | **Works in** | Desktop app, Web version, Your own site, Your server |
 | **Needs first** | [`launch`](launch.md) |
 | **People are asked to allow** | Nothing |
-| **In the console** | Connect with AI → Widgets: the template, its sizes and example data. |
+| **In the console** | Integrations & AI → Widgets: the template, its sizes and example data. |
 | **Shortest version** | `await Jboo.widgets.update('garden', { trees: 12, streak: 4 });` |
 
 Reference, for a fact this file leaves open: https://jboo.ca/docs/widgets-custom.md, https://jboo.ca/docs/widgets-tutorial.md, https://jboo.ca/docs/widgets-reference.md
@@ -47,7 +47,7 @@ Deliverables:
 2. widgets/garden.sample.json — realistic sample data (the console shows it until real data arrives).
 3. Code that sends the data whenever it changes: from a page with Jboo.widgets.update('garden', data), or from the server with PUT https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/users/{sub}/widgets/garden body { "data": ... } and Authorization: Bearer <secret key>. Data for everyone at once: PUT https://app.jboo.ca/api/platform/v1/apps/YOUR-APP-ID/widgets/garden.
 4. A small local preview page (widgets/preview.html) that renders the template with the sample data at every size in light and dark, using the same Mustache subset, so the design can be checked without Jboo.
-5. Instructions for the developer: paste the template and the sample into the console (My apps → YOUR-APP-ID → Connect with AI → Widgets → "garden", kind "Your design", sizes 1x1, 3x1, 3x3).
+5. Instructions for the developer: paste the template and the sample into the console (My apps → YOUR-APP-ID → Integrations & AI → Widgets → "garden", kind "Your design", sizes 1x1, 3x1, 3x3).
 
 When you are done, check each of these and say how you checked it:
 - [ ] Every chosen size looks intentional at its exact canvas size, in light and dark.
